@@ -4,562 +4,173 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Escalador Tático</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --green-dark: #1a4a2e;
-      --green-mid:  #1e5c38;
-      --green-line: rgba(255,255,255,0.55);
-      --accent:     #f0c040;
-      --accent-dark:#c99a10;
-      --bg:         #0f1c14;
-      --surface:    #162118;
-      --surface2:   #1e2d22;
-      --text:       #f0f0f0;
-      --text-muted: #8aad96;
-      --radius:     10px;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem 1rem;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    header h1 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 3rem;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      line-height: 1;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .layout {
-      display: flex;
-      gap: 2rem;
-      align-items: flex-start;
-      width: 100%;
-      max-width: 960px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* ---- SIDEBAR ---- */
-    .sidebar {
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      width: 220px;
-      flex-shrink: 0;
-    }
-
-    .sidebar h2 {
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 0.75rem;
-    }
-
-    .team-input {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 6px;
-      color: var(--text);
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.2rem;
-      letter-spacing: 0.05em;
-      padding: 8px 10px;
-      margin-bottom: 1.25rem;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .team-input:focus { border-color: var(--accent); }
-
-    .formation-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 1.5rem;
-    }
-
-    .formation-btn {
-      background: var(--surface2);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 6px;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 4px;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-    .formation-btn:hover { border-color: var(--accent); color: var(--text); }
-    .formation-btn.active {
-      background: var(--accent);
-      color: #000;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .kit-section { margin-bottom: 1.25rem; }
-    .colors { display: flex; gap: 8px; flex-wrap: wrap; }
-    .color-dot {
-      width: 24px; height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: border 0.15s, transform 0.15s;
-    }
-    .color-dot:hover { transform: scale(1.15); }
-    .color-dot.active { border-color: #fff; }
-
-    .reset-btn {
-      width: 100%;
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 6px;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      padding: 8px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .reset-btn:hover { border-color: #e05555; color: #e05555; }
-
-    /* ---- FIELD ---- */
-    .field-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 280px;
-    }
-
-    .field {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      display: block;
-    }
-
-    /* field stripe pattern */
-    .stripe-even { fill: #1e5c38; }
-    .stripe-odd  { fill: #1a5535; }
-    .field-line  { fill: none; stroke: var(--green-line); stroke-width: 1.5; }
-    .field-line-thin { fill: none; stroke: var(--green-line); stroke-width: 1; }
-
-    /* ---- PLAYERS ---- */
-    .player-group { cursor: pointer; }
-    .player-group:focus { outline: none; }
-
-    .player-circle {
-      transition: r 0.15s, filter 0.15s;
-    }
-    .player-group:hover .player-circle,
-    .player-group:focus .player-circle {
-      filter: brightness(1.3);
-    }
-
-    .player-name-text {
-      font-family: 'Inter', sans-serif;
-      font-size: 9.5px;
-      font-weight: 600;
-      fill: #fff;
-      text-anchor: middle;
-      dominant-baseline: central;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .player-num {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 12px;
-      fill: rgba(0,0,0,0.75);
-      text-anchor: middle;
-      dominant-baseline: central;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* ---- MODAL ---- */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-overlay.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      width: 280px;
-      animation: fadeUp 0.2s ease;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .modal h3 {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.3rem;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 1rem;
-    }
-
-    .modal label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .modal input {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 0.95rem;
-      padding: 8px 10px;
-      margin-bottom: 1rem;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .modal input:focus { border-color: var(--accent); }
-
-    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
-
-    .btn-cancel {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 6px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      padding: 7px 16px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn-cancel:hover { border-color: rgba(255,255,255,0.3); color: var(--text); }
-
-    .btn-save {
-      background: var(--accent);
-      border: none;
-      border-radius: 6px;
-      color: #000;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 7px 16px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-save:hover { background: var(--accent-dark); }
-
-    @media (max-width: 600px) {
-      header h1 { font-size: 2.2rem; }
-      .sidebar { width: 100%; }
-      .layout { gap: 1rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<header>
-  <h1>⚽ Escalador Tático</h1>
-  <p>Clique em qualquer jogador para editar o nome</p>
-</header>
+  <header>
+    <h1>⚽ Escalador Tático</h1>
+    <p>Clique em qualquer jogador para editar · Arraste para reposicionar</p>
+  </header>
 
-<div class="layout">
+  <button class="sidebar-toggle" id="sidebar-toggle">☰ Configurações</button>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <h2>Nome do Time</h2>
-    <input class="team-input" id="team-name" value="Meu Time" maxlength="18" />
+  <div class="layout">
 
-    <h2>Formação</h2>
-    <div class="formation-grid" id="formation-grid">
-      <button class="formation-btn active" data-f="4-4-2">4-4-2</button>
-      <button class="formation-btn" data-f="4-3-3">4-3-3</button>
-      <button class="formation-btn" data-f="4-2-3-1">4-2-3-1</button>
-      <button class="formation-btn" data-f="3-5-2">3-5-2</button>
-      <button class="formation-btn" data-f="5-3-2">5-3-2</button>
-      <button class="formation-btn" data-f="4-1-4-1">4-1-4-1</button>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <h2>Nome do Time</h2>
+      <input class="team-input" id="team-name" value="Meu Time" maxlength="18" />
+
+      <h2>Formação</h2>
+      <div class="formation-grid" id="formation-grid">
+        <button class="formation-btn active" data-f="4-4-2">4-4-2</button>
+        <button class="formation-btn" data-f="4-3-3">4-3-3</button>
+        <button class="formation-btn" data-f="4-2-3-1">4-2-3-1</button>
+        <button class="formation-btn" data-f="3-5-2">3-5-2</button>
+        <button class="formation-btn" data-f="5-3-2">5-3-2</button>
+        <button class="formation-btn" data-f="4-1-4-1">4-1-4-1</button>
+      </div>
+
+      <div class="kit-section">
+        <h2>Cor do Kit</h2>
+        <div class="colors" id="kit-colors">
+          <div class="color-dot active" data-color="#2563eb" style="background:#2563eb"></div>
+          <div class="color-dot" data-color="#dc2626" style="background:#dc2626"></div>
+          <div class="color-dot" data-color="#16a34a" style="background:#16a34a"></div>
+          <div class="color-dot" data-color="#f0c040" style="background:#f0c040"></div>
+          <div class="color-dot" data-color="#7c3aed" style="background:#7c3aed"></div>
+          <div class="color-dot" data-color="#ffffff" style="background:#fff"></div>
+          <div class="color-dot" data-color="#111111" style="background:#111"></div>
+          <div class="color-dot" data-color="#ea580c" style="background:#ea580c"></div>
+        </div>
+      </div>
+
+      <h2>Ações</h2>
+      <button class="btn-sidebar accent" id="export-png-btn">📷 Exportar PNG</button>
+      <button class="btn-sidebar accent" id="share-btn">🔗 Copiar Link</button>
+      <button class="btn-sidebar" id="compare-btn">⚖️ Comparar Formações</button>
+      <button class="btn-sidebar danger" id="reset-btn">↺ Resetar tudo</button>
+    </aside>
+
+    <!-- FIELD -->
+    <div class="field-wrap">
+      <svg id="field" class="field" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="340" height="500" fill="#1a5535"/>
+        <rect x="0" y="0"   width="340" height="50"  class="stripe-even"/>
+        <rect x="0" y="50"  width="340" height="50"  class="stripe-odd"/>
+        <rect x="0" y="100" width="340" height="50"  class="stripe-even"/>
+        <rect x="0" y="150" width="340" height="50"  class="stripe-odd"/>
+        <rect x="0" y="200" width="340" height="50"  class="stripe-even"/>
+        <rect x="0" y="250" width="340" height="50"  class="stripe-odd"/>
+        <rect x="0" y="300" width="340" height="50"  class="stripe-even"/>
+        <rect x="0" y="350" width="340" height="50"  class="stripe-odd"/>
+        <rect x="0" y="400" width="340" height="50"  class="stripe-even"/>
+        <rect x="0" y="450" width="340" height="50"  class="stripe-odd"/>
+        <rect x="12" y="12" width="316" height="476" class="field-line" rx="3"/>
+        <line x1="12" y1="250" x2="328" y2="250" class="field-line"/>
+        <circle cx="170" cy="250" r="46" class="field-line-thin"/>
+        <circle cx="170" cy="250" r="3" fill="var(--green-line)"/>
+        <rect x="89" y="12" width="162" height="54" class="field-line-thin"/>
+        <rect x="122" y="12" width="96" height="28" class="field-line-thin"/>
+        <rect x="89" y="434" width="162" height="54" class="field-line-thin"/>
+        <rect x="122" y="460" width="96" height="28" class="field-line-thin"/>
+        <path d="M12,30 A18,18 0 0,1 30,12" class="field-line-thin"/>
+        <path d="M310,12 A18,18 0 0,1 328,30" class="field-line-thin"/>
+        <path d="M12,470 A18,18 0 0,0 30,488" class="field-line-thin"/>
+        <path d="M310,488 A18,18 0 0,0 328,470" class="field-line-thin"/>
+        <g id="players-layer"></g>
+      </svg>
     </div>
 
-    <div class="kit-section">
-      <h2>Cor do Kit</h2>
-      <div class="colors" id="kit-colors">
-        <div class="color-dot active" data-color="#2563eb" style="background:#2563eb"></div>
-        <div class="color-dot" data-color="#dc2626" style="background:#dc2626"></div>
-        <div class="color-dot" data-color="#16a34a" style="background:#16a34a"></div>
-        <div class="color-dot" data-color="#f0c040" style="background:#f0c040"></div>
-        <div class="color-dot" data-color="#7c3aed" style="background:#7c3aed"></div>
-        <div class="color-dot" data-color="#ffffff" style="background:#fff"></div>
-        <div class="color-dot" data-color="#111111" style="background:#111"></div>
-        <div class="color-dot" data-color="#ea580c" style="background:#ea580c"></div>
+  </div>
+
+  <!-- RESERVE BENCH -->
+  <div class="bench-panel" id="bench-panel">
+    <h2>🪑 Banco de Reservas</h2>
+    <div class="bench-list" id="bench-list"></div>
+    <button class="bench-add-btn" id="bench-add-btn">+ Adicionar reserva</button>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">Editar Jogador</h3>
+      <label>Nome do jogador</label>
+      <input id="modal-name" maxlength="14" />
+      <div class="modal-row">
+        <div>
+          <label>Nº Camisa</label>
+          <input id="modal-number" type="number" min="1" max="99" />
+        </div>
+        <div>
+          <label>Posição</label>
+          <select id="modal-position">
+            <option value="GK">Goleiro</option>
+            <option value="ZAG">Zagueiro</option>
+            <option value="LD">Lateral Direito</option>
+            <option value="LE">Lateral Esquerdo</option>
+            <option value="ALA">Ala</option>
+            <option value="VOL">Volante</option>
+            <option value="MEI">Meia</option>
+            <option value="PNT">Ponta</option>
+            <option value="ATA">Atacante</option>
+            <option value="CA">Centroavante</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" id="modal-cancel">Cancelar</button>
+        <button class="btn-save" id="modal-save">Salvar</button>
       </div>
     </div>
-
-    <button class="reset-btn" id="reset-btn">↺ Resetar nomes</button>
-  </aside>
-
-  <!-- FIELD -->
-  <div class="field-wrap">
-    <svg id="field" class="field" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg">
-      <!-- stripes -->
-      <rect x="0" y="0" width="340" height="500" fill="#1a5535"/>
-      <rect x="0" y="0"   width="340" height="50"  class="stripe-even"/>
-      <rect x="0" y="50"  width="340" height="50"  class="stripe-odd"/>
-      <rect x="0" y="100" width="340" height="50"  class="stripe-even"/>
-      <rect x="0" y="150" width="340" height="50"  class="stripe-odd"/>
-      <rect x="0" y="200" width="340" height="50"  class="stripe-even"/>
-      <rect x="0" y="250" width="340" height="50"  class="stripe-odd"/>
-      <rect x="0" y="300" width="340" height="50"  class="stripe-even"/>
-      <rect x="0" y="350" width="340" height="50"  class="stripe-odd"/>
-      <rect x="0" y="400" width="340" height="50"  class="stripe-even"/>
-      <rect x="0" y="450" width="340" height="50"  class="stripe-odd"/>
-      <!-- border -->
-      <rect x="12" y="12" width="316" height="476" class="field-line" rx="3"/>
-      <!-- halfway line -->
-      <line x1="12" y1="250" x2="328" y2="250" class="field-line"/>
-      <!-- center circle -->
-      <circle cx="170" cy="250" r="46" class="field-line-thin"/>
-      <circle cx="170" cy="250" r="3" fill="var(--green-line)"/>
-      <!-- penalty areas top -->
-      <rect x="89" y="12" width="162" height="54" class="field-line-thin"/>
-      <rect x="122" y="12" width="96" height="28" class="field-line-thin"/>
-      <!-- penalty areas bottom -->
-      <rect x="89" y="434" width="162" height="54" class="field-line-thin"/>
-      <rect x="122" y="460" width="96" height="28" class="field-line-thin"/>
-      <!-- corner arcs -->
-      <path d="M12,30 A18,18 0 0,1 30,12" class="field-line-thin"/>
-      <path d="M310,12 A18,18 0 0,1 328,30" class="field-line-thin"/>
-      <path d="M12,470 A18,18 0 0,0 30,488" class="field-line-thin"/>
-      <path d="M310,488 A18,18 0 0,0 328,470" class="field-line-thin"/>
-      <!-- players layer -->
-      <g id="players-layer"></g>
-    </svg>
   </div>
 
-</div>
-
-<!-- EDIT MODAL -->
-<div class="modal-overlay" id="modal">
-  <div class="modal">
-    <h3 id="modal-title">Editar Jogador</h3>
-    <label>Nome do jogador</label>
-    <input id="modal-input" maxlength="14" />
-    <div class="modal-btns">
-      <button class="btn-cancel" id="modal-cancel">Cancelar</button>
-      <button class="btn-save" id="modal-save">Salvar</button>
+  <!-- COMPARE MODAL -->
+  <div class="modal-overlay" id="compare-modal">
+    <div class="compare-modal">
+      <div class="compare-header">
+        <select id="compare-a">
+          <option value="4-4-2">4-4-2</option>
+          <option value="4-3-3">4-3-3</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="5-3-2">5-3-2</option>
+          <option value="4-1-4-1">4-1-4-1</option>
+        </select>
+        <span class="vs">VS</span>
+        <select id="compare-b">
+          <option value="4-4-2">4-4-2</option>
+          <option value="4-3-3" selected>4-3-3</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="5-3-2">5-3-2</option>
+          <option value="4-1-4-1">4-1-4-1</option>
+        </select>
+        <button class="btn-cancel" id="compare-close">✕</button>
+      </div>
+      <div class="compare-fields">
+        <div class="compare-field-col">
+          <h3 id="compare-label-a">4-4-2</h3>
+          <svg id="compare-field-a" class="compare-mini-field" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="compare-field-col">
+          <h3 id="compare-label-b">4-3-3</h3>
+          <svg id="compare-field-b" class="compare-mini-field" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <div class="compare-analysis">
+        <div class="analysis-col" id="analysis-a"></div>
+        <div class="analysis-col" id="analysis-b"></div>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  const FORMATIONS = {
-    '4-4-2':   [[170,460],[75,385],[140,385],[200,385],[265,385],[60,275],[130,275],[210,275],[280,275],[120,165],[220,165]],
-    '4-3-3':   [[170,460],[75,385],[140,385],[200,385],[265,385],[100,285],[170,260],[240,285],[100,155],[170,140],[240,155]],
-    '4-2-3-1': [[170,460],[75,385],[140,385],[200,385],[265,385],[120,310],[220,310],[80,215],[170,205],[260,215],[170,120]],
-    '3-5-2':   [[170,460],[100,390],[170,375],[240,390],[65,280],[130,268],[200,268],[265,280],[170,195],[110,155],[230,155]],
-    '5-3-2':   [[170,460],[45,375],[110,390],[170,378],[230,390],[295,375],[100,275],[170,258],[240,275],[120,155],[220,155]],
-    '4-1-4-1': [[170,460],[75,385],[140,385],[200,385],[265,385],[170,315],[65,225],[130,215],[210,215],[275,225],[170,120]],
-  };
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
 
-  const POSITIONS = {
-    '4-4-2':   ['GK','LD','ZAG','ZAG','LD','MEI','MEI','MEI','MEI','ATA','ATA'],
-    '4-3-3':   ['GK','LD','ZAG','ZAG','LD','MEI','VOL','MEI','PNT','CA','PNT'],
-    '4-2-3-1': ['GK','LD','ZAG','ZAG','LD','VOL','VOL','MEI','MEI','MEI','CA'],
-    '3-5-2':   ['GK','ZAG','ZAG','ZAG','ALA','VOL','MEI','ALA','MEI','ATA','ATA'],
-    '5-3-2':   ['GK','ALA','ZAG','ZAG','ZAG','ALA','VOL','MEI','MEI','ATA','ATA'],
-    '4-1-4-1': ['GK','LD','ZAG','ZAG','LD','VOL','ALA','MEI','MEI','ALA','CA'],
-  };
-
-  const DEFAULT_NAMES = ['Goleiro','João','Pedro','Lucas','Rafael','Mateus','Carlos','Bruno','Felipe','André','Marcos'];
-
-  let currentFormation = '4-4-2';
-  let playerNames = [...DEFAULT_NAMES];
-  let kitColor = '#2563eb';
-  let editingIndex = null;
-
-  function renderPlayers() {
-    const layer = document.getElementById('players-layer');
-    layer.innerHTML = '';
-    const coords = FORMATIONS[currentFormation];
-    const positions = POSITIONS[currentFormation];
-
-    coords.forEach((pos, i) => {
-      const [cx, cy] = pos;
-      const name = playerNames[i];
-      const isGK = i === 0;
-      const fill = isGK ? '#e0a020' : kitColor;
-      const num = i + 1;
-
-      const g = document.createElementNS('http://www.w3.org/2000/svg','g');
-      g.setAttribute('class','player-group');
-      g.setAttribute('tabindex','0');
-      g.setAttribute('role','button');
-      g.setAttribute('aria-label',`Jogador ${num}: ${name}`);
-
-      // shadow
-      const shadow = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-      shadow.setAttribute('cx', cx); shadow.setAttribute('cy', cy+20);
-      shadow.setAttribute('rx', 16); shadow.setAttribute('ry', 4);
-      shadow.setAttribute('fill','rgba(0,0,0,0.25)');
-      g.appendChild(shadow);
-
-      // circle
-      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      circle.setAttribute('class','player-circle');
-      circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
-      circle.setAttribute('r', 18);
-      circle.setAttribute('fill', fill);
-      circle.setAttribute('stroke','rgba(255,255,255,0.35)');
-      circle.setAttribute('stroke-width','1.5');
-      g.appendChild(circle);
-
-      // number
-      const numText = document.createElementNS('http://www.w3.org/2000/svg','text');
-      numText.setAttribute('class','player-num');
-      numText.setAttribute('x', cx); numText.setAttribute('y', cy - 3);
-      numText.textContent = num;
-      g.appendChild(numText);
-
-      // name bg pill
-      const pill = document.createElementNS('http://www.w3.org/2000/svg','rect');
-      const nameW = Math.max(name.length * 5.5 + 10, 36);
-      pill.setAttribute('x', cx - nameW/2); pill.setAttribute('y', cy + 21);
-      pill.setAttribute('width', nameW); pill.setAttribute('height', 14);
-      pill.setAttribute('rx', 4);
-      pill.setAttribute('fill','rgba(0,0,0,0.65)');
-      g.appendChild(pill);
-
-      // name
-      const nameText = document.createElementNS('http://www.w3.org/2000/svg','text');
-      nameText.setAttribute('class','player-name-text');
-      nameText.setAttribute('x', cx); nameText.setAttribute('y', cy + 28);
-      nameText.textContent = name.length > 10 ? name.slice(0,10) : name;
-      g.appendChild(nameText);
-
-      // position badge
-      const posBg = document.createElementNS('http://www.w3.org/2000/svg','rect');
-      const posW = 22;
-      posBg.setAttribute('x', cx - posW/2); posBg.setAttribute('y', cy - 28);
-      posBg.setAttribute('width', posW); posBg.setAttribute('height', 12);
-      posBg.setAttribute('rx', 3);
-      posBg.setAttribute('fill','rgba(0,0,0,0.5)');
-      g.appendChild(posBg);
-
-      const posText = document.createElementNS('http://www.w3.org/2000/svg','text');
-      posText.setAttribute('x', cx); posText.setAttribute('y', cy - 22);
-      posText.setAttribute('fill','rgba(255,255,255,0.7)');
-      posText.setAttribute('font-size','7');
-      posText.setAttribute('font-family','Inter, sans-serif');
-      posText.setAttribute('font-weight','600');
-      posText.setAttribute('text-anchor','middle');
-      posText.setAttribute('dominant-baseline','central');
-      posText.textContent = positions[i];
-      g.appendChild(posText);
-
-      g.addEventListener('click', () => openModal(i));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openModal(i); });
-
-      layer.appendChild(g);
-    });
-  }
-
-  function openModal(index) {
-    editingIndex = index;
-    document.getElementById('modal-title').textContent = `Editar Jogador ${index + 1}`;
-    const input = document.getElementById('modal-input');
-    input.value = playerNames[index];
-    document.getElementById('modal').classList.add('open');
-    setTimeout(() => { input.focus(); input.select(); }, 50);
-  }
-
-  function closeModal() {
-    document.getElementById('modal').classList.remove('open');
-    editingIndex = null;
-  }
-
-  function saveModal() {
-    const val = document.getElementById('modal-input').value.trim();
-    if (val && editingIndex !== null) {
-      playerNames[editingIndex] = val;
-      renderPlayers();
-    }
-    closeModal();
-  }
-
-  document.getElementById('modal-save').addEventListener('click', saveModal);
-  document.getElementById('modal-cancel').addEventListener('click', closeModal);
-  document.getElementById('modal-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') saveModal();
-    if (e.key === 'Escape') closeModal();
-  });
-  document.getElementById('modal').addEventListener('click', e => {
-    if (e.target === e.currentTarget) closeModal();
-  });
-
-  // formation buttons
-  document.getElementById('formation-grid').addEventListener('click', e => {
-    const btn = e.target.closest('.formation-btn');
-    if (!btn) return;
-    document.querySelectorAll('.formation-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFormation = btn.dataset.f;
-    renderPlayers();
-  });
-
-  // kit colors
-  document.getElementById('kit-colors').addEventListener('click', e => {
-    const dot = e.target.closest('.color-dot');
-    if (!dot) return;
-    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-    dot.classList.add('active');
-    kitColor = dot.dataset.color;
-    renderPlayers();
-  });
-
-  // reset
-  document.getElementById('reset-btn').addEventListener('click', () => {
-    playerNames = [...DEFAULT_NAMES];
-    renderPlayers();
-  });
-
-  // team name (just display in title for now)
-  document.getElementById('team-name').addEventListener('input', e => {
-    document.title = `${e.target.value} — Escalador Tático`;
-  });
-
-  renderPlayers();
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
